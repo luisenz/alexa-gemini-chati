@@ -26,7 +26,10 @@ def obtener_fecha_hora_actual():
 
 def preguntar_gemini(texto):
     api_key = os.environ.get("GEMINI_API_KEY", "")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={api_key}"
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-3.5-flash-lite:generateContent?key={api_key}"
+    )
     fecha_actual = obtener_fecha_hora_actual()
 
     payload = {
@@ -43,9 +46,7 @@ def preguntar_gemini(texto):
         },
         "contents": [
             {
-                "parts": [
-                    {"text": texto}
-                ]
+                "parts": [{"text": texto}]
             }
         ],
         "tools": [
