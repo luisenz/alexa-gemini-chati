@@ -6,8 +6,8 @@ from flask import Flask, request, jsonify
 
 try:
     from ddgs import DDGS
-except Exception:
-    DDGS = None
+except ImportError:
+    from duckduckgo_search import DDGS
 
 app = Flask(__name__)
 
@@ -32,8 +32,6 @@ def obtener_fecha_hora_actual():
 
 
 def buscar_en_duckduckgo(consulta, max_resultados=4):
-    if DDGS is None:
-        return ""
     try:
         resultados = []
         with DDGS() as ddgs:
