@@ -27,15 +27,23 @@ def preguntar_gemini(texto):
     return " ".join(textos).strip() or "No he recibido texto de respuesta."
 
 def respuesta_alexa(texto, terminar_sesion=False):
-    return jsonify({
-        "version": "1.0",
-        "response": {
+    respuesta = {
+        "outputSpeech": {
+            "type": "PlainText",
+            "text": texto
+        },
+        "shouldEndSession": terminar_sesion
+    }
+    if not terminar_sesion:
+        respuesta["reprompt"] = {
             "outputSpeech": {
                 "type": "PlainText",
-                "text": texto
-            },
-            "shouldEndSession": terminar_sesion
+                "text": "¿Qué más quieres preguntar?"
+            }
         }
+    return jsonify({
+        "version": "1.0",
+        "response": respuesta
     })
 
 @app.route("/", methods=["GET", "POST"])
@@ -58,6 +66,6 @@ def webhook():
             if not consulta:
                 return respuesta_alexa("No te he entendido bien la pregunta. Repítela, por favor.", terminar_sesion=False)
             respuesta = preguntar_gemini(consulta)
-            return respuesta_alexa(respuesta, terminar_sesion=True)
+            return respuesta_alexa(respuesta, terminar_sesion=False)
 
     return respuesta_alexa("Hasta luego.", terminar_sesion=True)
