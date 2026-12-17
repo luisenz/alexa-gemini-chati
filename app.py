@@ -49,9 +49,7 @@ def preguntar_gemini(texto):
                 "parts": [{"text": texto}]
             }
         ],
-        "tools": [
-            {"google_search": {}}
-        ]
+       
     }
 
     try:
