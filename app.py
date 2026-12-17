@@ -6,8 +6,8 @@ from flask import Flask, request, jsonify
 
 try:
     from ddgs import DDGS
-except ImportError:
-    from duckduckgo_search import DDGS
+except Exception:
+    DDGS = None
 
 app = Flask(__name__)
 
@@ -32,6 +32,8 @@ def obtener_fecha_hora_actual():
 
 
 def buscar_en_duckduckgo(consulta, max_resultados=4):
+    if DDGS is None:
+        return ""
     try:
         resultados = []
         with DDGS() as ddgs:
@@ -50,7 +52,7 @@ def preguntar_gemini(texto):
     api_key = os.environ.get("GEMINI_API_KEY", "")
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-3.5-flash-lite:generateContent?key={api_key}"
+        f"gemini-3.8-flash:generateContent?key={api_key}"
     )
     fecha_actual = obtener_fecha_hora_actual()
     contexto_web = buscar_en_duckduckgo(texto, max_resultados=4)
@@ -90,55 +92,4 @@ def preguntar_gemini(texto):
 
     candidatos = data.get("candidates", [])
     if not candidatos:
-        print("ERROR GEMINI:", resp.status_code, data, flush=True)
-        return "No he podido obtener respuesta de Gemini ahora mismo."
-
-    partes = candidatos[0].get("content", {}).get("parts", [])
-    textos = [p.get("text", "") for p in partes if "text" in p]
-    return " ".join(textos).strip() or "No he recibido texto de respuesta."
-
-
-def respuesta_alexa(texto, terminar_sesion=False):
-    respuesta = {
-        "outputSpeech": {
-            "type": "PlainText",
-            "text": texto
-        },
-        "shouldEndSession": terminar_sesion
-    }
-    if not terminar_sesion:
-        respuesta["reprompt"] = {
-            "outputSpeech": {
-                "type": "PlainText",
-                "text": "¿Qué más quieres preguntar?"
-            }
-        }
-    return jsonify({
-        "version": "1.0",
-        "response": respuesta
-    })
-
-
-@app.route("/", methods=["GET", "POST"])
-def webhook():
-    if request.method == "GET":
-        return "Servicio Chati activo", 200
-
-    datos = request.get_json(silent=True) or {}
-    peticion = datos.get("request", {})
-    tipo = peticion.get("type", "")
-
-    if tipo == "LaunchRequest":
-        return respuesta_alexa("Hola, soy Chati. ¿Qué quieres preguntar?", terminar_sesion=False)
-
-    if tipo == "IntentRequest":
-        intent = peticion.get("intent", {})
-        if intent.get("name") == "PreguntaIntent":
-            slots = intent.get("slots", {})
-            consulta = (slots.get("consulta", {}) or {}).get("value", "")
-            if not consulta:
-                return respuesta_alexa("No te he entendido bien la pregunta. Repítela, por favor.", terminar_sesion=False)
-            respuesta = preguntar_gemini(consulta)
-            return respuesta_alexa(respuesta, terminar_sesion=False)
-
-    return respuesta_alexa("Hasta luego.", terminar_sesion=True)
+        print("ERROR GEMINI
