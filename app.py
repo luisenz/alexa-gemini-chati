@@ -20,6 +20,7 @@ def preguntar_gemini(texto):
     data = resp.json()
     candidatos = data.get("candidates", [])
     if not candidatos:
+        print("ERROR GEMINI:", resp.status_code, data, flush=True)
         return "No he podido obtener respuesta de Gemini ahora mismo."
     partes = candidatos[0].get("content", {}).get("parts", [])
     textos = [p.get("text", "") for p in partes if "text" in p]
