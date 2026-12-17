@@ -31,7 +31,7 @@ def obtener_fecha_hora_actual():
     return f"{dia_semana}, {ahora.day} de {nombre_mes} de {ahora.year}, {ahora.strftime('%H:%M')}"
 
 
-def buscar_en_duckduckgo(consulta, max_resultados=2):
+def buscar_en_duckduckgo(consulta, max_resultados=4):
     if DDGS is None:
         return ""
     try:
@@ -55,7 +55,7 @@ def preguntar_gemini(texto):
         f"gemini-3.5-flash-lite:generateContent?key={api_key}"
     )
     fecha_actual = obtener_fecha_hora_actual()
-    contexto_web = buscar_en_duckduckgo(texto, max_resultados=2)
+    contexto_web = buscar_en_duckduckgo(texto, max_resultados=4)
 
     instruccion = (
         "Eres Chati, un asistente de voz en un altavoz inteligente Echo Spot. "
@@ -84,7 +84,7 @@ def preguntar_gemini(texto):
     }
 
     try:
-        resp = requests.post(url, json=payload, timeout=8)
+        resp = requests.post(url, json=payload, timeout=25)
         data = resp.json()
     except Exception as e:
         print("ERROR PETICION GEMINI:", e, flush=True)
